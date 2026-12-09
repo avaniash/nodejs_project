@@ -9,9 +9,10 @@ Production-ready REST API built step-by-step with **Node.js**, **Express 5**, an
 - **Production Hardening:** Zod request/env validation, Helmet security headers, configurable CORS, rate limiting (`express-rate-limit`), centralized error handling, and graceful shutdown (`SIGINT`/`SIGTERM`).
 
 ## Local Setup
-1. Install dependencies:
+1. Install backend and frontend dependencies:
    ```bash
    npm install
+   npm --prefix frontend install
    ```
 2. Copy `.env.example` to `.env` and fill in your values:
    - `DATABASE_URL` (pooled Neon URL) and `DATABASE_URL_UNPOOLED` (direct URL for migrations)
@@ -20,17 +21,18 @@ Production-ready REST API built step-by-step with **Node.js**, **Express 5**, an
    ```bash
    npm run db:setup
    ```
-4. Start the server or run automated integration tests:
+4. Build the React frontend into `public/` and start the full-stack app:
    ```bash
-   npm run dev      # watch mode for local development
-   npm start        # production start
+   npm run build    # outputs React + Vite app to public/
+   npm run dev      # Express serves API + public/ on http://localhost:3000
+   npm run dev:client # optional Vite HMR dev server on http://localhost:5173
    npm test         # runs Node built-in integration tests
    ```
 
 ## Live Deployment Checklist (Render / Railway + Neon)
 1. Push this repository to GitHub (`.env` and `node_modules/` are ignored by `.gitignore`).
 2. Create a new **Web Service** on Render or Railway connected to your GitHub repo:
-   - **Build Command:** `npm install`
+   - **Build Command:** `npm install && npm --prefix frontend install && npm run build`
    - **Start Command:** `npm start`
    - **Health Check Path:** `/health`
 3. Set these **Environment Variables** in your hosting dashboard:
