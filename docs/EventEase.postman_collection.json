@@ -1,0 +1,105 @@
+{
+  "info": {
+    "name": "EventEase API (Module 6 - Auth & Protected Routes)",
+    "description": "Import into Postman. Run Register or Login first, then copy the returned JWT into the {{token}} collection variable.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth - Register Organizer",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Avni Organizer\",\n  \"email\": \"avni.org@eventease.dev\",\n  \"password\": \"SecurePass123!\",\n  \"role\": \"organizer\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/api/v1/auth/register"
+      }
+    },
+    {
+      "name": "Auth - Register Attendee",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Riya Attendee\",\n  \"email\": \"riya@eventease.dev\",\n  \"password\": \"SecurePass123!\",\n  \"role\": \"attendee\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/api/v1/auth/register"
+      }
+    },
+    {
+      "name": "Auth - Login",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"avni.org@eventease.dev\",\n  \"password\": \"SecurePass123!\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/api/v1/auth/login"
+      }
+    },
+    {
+      "name": "Auth - My Profile (Protected)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/v1/auth/me"
+      }
+    },
+    {
+      "name": "Events - List Public Events",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/events?page=1&limit=10"
+      }
+    },
+    {
+      "name": "Events - Create Event (Organizer Only)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"JWT Security Workshop\",\n  \"description\": \"Authentication vs Authorization in Node.js\",\n  \"category\": \"tech\",\n  \"location\": \"Bengaluru\",\n  \"startsAt\": \"2027-04-15T18:00:00Z\",\n  \"capacity\": 40\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/api/v1/events"
+      }
+    },
+    {
+      "name": "Registrations - Register for Event (Protected)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/v1/events/1/register"
+      }
+    },
+    {
+      "name": "Registrations - My Registrations (Protected)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/v1/registrations"
+      }
+    }
+  ]
+}

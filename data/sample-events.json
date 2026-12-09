@@ -1,0 +1,26 @@
+[
+  {
+    "id": 1,
+    "title": "Node.js Beginners Meetup",
+    "category": "tech",
+    "location": "Bengaluru",
+    "startsAt": "2027-01-15T18:00:00Z",
+    "capacity": 50
+  },
+  {
+    "id": 2,
+    "title": "Indie Acoustic Night",
+    "category": "music",
+    "location": "Mumbai",
+    "startsAt": "2027-01-20T19:30:00Z",
+    "capacity": 120
+  },
+  {
+    "id": 3,
+    "title": "PostgreSQL Data Modeling Workshop",
+    "category": "workshop",
+    "location": "Online",
+    "startsAt": "2027-02-02T15:00:00Z",
+    "capacity": 80
+  }
+]
