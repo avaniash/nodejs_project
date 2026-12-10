@@ -17,6 +17,7 @@ import {
 import {
   postRegistration,
   removeRegistration,
+  getEventAttendees,
 } from "../controllers/registrationController.js";
 
 const router = Router();
@@ -48,6 +49,14 @@ router.patch(
   patchEvent
 );
 router.delete("/:id", authenticate, authorize("organizer"), removeEvent);
+
+// Organizer attendee list (owner only)
+router.get(
+  "/:id/registrations",
+  authenticate,
+  authorize("organizer"),
+  getEventAttendees
+);
 
 // Authenticated RSVP routes (attendee or organizer)
 router.post("/:id/register", authenticate, postRegistration);

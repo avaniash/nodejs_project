@@ -4,9 +4,9 @@ Production-ready REST API built step-by-step with **Node.js**, **Express 5**, an
 
 ## Features
 - **Authentication & Authorization:** Salted password hashing (`bcryptjs`), JWT access tokens (`jsonwebtoken`), role-based access (`organizer` vs `attendee`), and event ownership checks.
-- **Event Management:** Full `GET / POST / PUT / PATCH / DELETE` CRUD with filtering, search, pagination, and PostgreSQL indexes.
+- **Event Management:** Full `GET / POST / PUT / PATCH / DELETE` CRUD with filtering, search, pagination, PostgreSQL indexes, and organizer attendee list + CSV export.
 - **Safe Ticket Registrations:** Transactional RSVP booking (`BEGIN ... FOR UPDATE ... COMMIT`) guaranteeing events never overbook past `capacity`.
-- **Production Hardening:** Zod request/env validation, Helmet security headers, configurable CORS, rate limiting (`express-rate-limit`), centralized error handling, and graceful shutdown (`SIGINT`/`SIGTERM`).
+- **Production Hardening & CI:** Zod request/env validation, Helmet security headers, configurable CORS, rate limiting (`express-rate-limit`), centralized error handling, graceful shutdown (`SIGINT`/`SIGTERM`), and GitHub Actions CI with PostgreSQL 16.
 
 ## Local Setup
 1. Install backend and frontend dependencies:
@@ -32,7 +32,7 @@ Production-ready REST API built step-by-step with **Node.js**, **Express 5**, an
 ## Live Deployment Checklist (Render / Railway + Neon)
 1. Push this repository to GitHub (`.env` and `node_modules/` are ignored by `.gitignore`).
 2. Create a new **Web Service** on Render or Railway connected to your GitHub repo:
-   - **Build Command:** `npm install && npm --prefix frontend install && npm run build`
+   - **Build Command:** `npm install --omit=dev && npm --prefix frontend install --include=dev && npm run build`
    - **Start Command:** `npm start`
    - **Health Check Path:** `/health`
 3. Set these **Environment Variables** in your hosting dashboard:

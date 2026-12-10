@@ -13,6 +13,7 @@ import {
   registerForEvent,
   cancelEventRegistration,
   fetchMyRegistrations,
+  fetchEventAttendees,
 } from "./api.js";
 import Navbar from "./components/Navbar.jsx";
 import AuthModal from "./components/AuthModal.jsx";
@@ -209,6 +210,15 @@ export default function App() {
     }
   }
 
+  async function handleLoadAttendees(eventId) {
+    try {
+      return await fetchEventAttendees(eventId, token);
+    } catch (err) {
+      showToast(err.message, "error");
+      throw err;
+    }
+  }
+
   const confirmedEventIds = new Set(
     registrations
       .filter((r) => r.status === "confirmed")
@@ -377,6 +387,7 @@ export default function App() {
             onCreateEvent={handleCreateEvent}
             onUpdateEvent={handleUpdateEvent}
             onDeleteEvent={handleDeleteEvent}
+            onLoadAttendees={handleLoadAttendees}
           />
         )}
       </main>

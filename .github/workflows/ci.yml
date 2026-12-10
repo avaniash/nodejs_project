@@ -1,0 +1,56 @@
+name: EventEase CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: eventease_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/eventease_test
+      DATABASE_URL_UNPOOLED: postgresql://postgres:postgres@localhost:5432/eventease_test
+      JWT_SECRET: ci-test-secret-minimum-16-characters
+      JWT_EXPIRES_IN: 1d
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install backend and frontend dependencies
+        run: |
+          npm ci
+          npm --prefix frontend ci --include=dev
+
+      - name: Build React frontend
+        run: npm run build
+
+      - name: Apply PostgreSQL schema, seed, and indexes
+        run: npm run db:setup
+
+      - name: Run integration tests
+        run: npm test

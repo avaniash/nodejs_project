@@ -2,6 +2,7 @@ import {
   registerForEvent,
   cancelRegistration,
   listUserRegistrations,
+  listEventAttendees,
 } from "../services/registrationService.js";
 
 /**
@@ -39,5 +40,20 @@ export async function getRegistrations(req, res) {
     success: true,
     count: registrations.length,
     data: registrations,
+  });
+}
+
+/**
+ * GET /api/v1/events/:id/registrations (organizer + owner only)
+ */
+export async function getEventAttendees(req, res) {
+  const result = await listEventAttendees({
+    eventId: req.params.id,
+    requesterId: req.user.id,
+  });
+  res.status(200).json({
+    success: true,
+    count: result.attendees.length,
+    data: result,
   });
 }

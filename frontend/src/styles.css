@@ -470,11 +470,42 @@ textarea:focus {
   gap: 8px;
 }
 
+.studio-wrapper {
+  display: grid;
+  gap: 20px;
+}
+
 .studio-grid {
   display: grid;
   grid-template-columns: 1fr 1.2fr;
   gap: 20px;
   align-items: start;
+}
+
+.attendee-table-wrap {
+  overflow-x: auto;
+  margin-top: 12px;
+}
+
+.attendee-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.attendee-table th,
+.attendee-table td {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.attendee-table th {
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
 }
 
 .panel-card {

@@ -21,11 +21,11 @@ export function parsePositiveIntId(rawId, label = "ID") {
 /**
  * Verify an event exists and belongs to the requesting organizer.
  */
-async function assertEventOwner(id, requesterId) {
+export async function assertEventOwner(id, requesterId) {
   const existing = await getEventById(id);
   if (existing.organizerId !== requesterId) {
     throw new AppError(
-      "Forbidden: you can only modify or delete your own events",
+      "Forbidden: you can only access or modify your own events",
       403,
       "FORBIDDEN"
     );

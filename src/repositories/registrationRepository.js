@@ -167,3 +167,36 @@ export async function findRegistrationsByUser(userId) {
     },
   }));
 }
+
+/**
+ * List attendees registered for a specific event (safe public user fields only).
+ */
+export async function findRegistrationsByEvent(eventId) {
+  const result = await query(
+    `
+    SELECT
+      r.id,
+      r.status,
+      r.registered_at,
+      u.id AS attendee_id,
+      u.name AS attendee_name,
+      u.email AS attendee_email
+    FROM registrations r
+    JOIN users u ON u.id = r.user_id
+    WHERE r.event_id = $1
+    ORDER BY r.registered_at DESC
+    `,
+    [eventId]
+  );
+
+  return result.rows.map((row) => ({
+    registrationId: row.id,
+    status: row.status,
+    registeredAt: row.registered_at,
+    attendee: {
+      id: row.attendee_id,
+      name: row.attendee_name,
+      email: row.attendee_email,
+    },
+  }));
+}

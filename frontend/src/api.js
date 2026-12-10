@@ -95,3 +95,7 @@ export function cancelEventRegistration(eventId, token) {
 export function fetchMyRegistrations(token) {
   return apiRequest("/api/v1/registrations", { token });
 }
+
+export function fetchEventAttendees(eventId, token) {
+  return apiRequest(`/api/v1/events/${eventId}/registrations`, { token });
+}

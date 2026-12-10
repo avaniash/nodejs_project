@@ -120,5 +120,28 @@ describe("EventEase API Integration Tests", () => {
       .set("Authorization", `Bearer ${attToken2}`);
     assert.equal(reg2.status, 409);
     assert.equal(reg2.body.error.code, "EVENT_FULL");
+
+    // 7. Organizer owner can view attendee list without password hashes
+    const attendeesRes = await request(app)
+      .get(`/api/v1/events/${createdEventId}/registrations`)
+      .set("Authorization", `Bearer ${orgToken}`);
+    assert.equal(attendeesRes.status, 200);
+    assert.equal(attendeesRes.body.count, 1);
+    assert.equal(attendeesRes.body.data.attendees[0].attendee.email, attEmail1);
+    assert.equal(
+      "password_hash" in attendeesRes.body.data.attendees[0].attendee,
+      false
+    );
+
+    // 8. Attendee or another organizer cannot view attendee list (403 FORBIDDEN)
+    const attForbidden = await request(app)
+      .get(`/api/v1/events/${createdEventId}/registrations`)
+      .set("Authorization", `Bearer ${attToken1}`);
+    assert.equal(attForbidden.status, 403);
+
+    const otherOrgForbidden = await request(app)
+      .get("/api/v1/events/1/registrations")
+      .set("Authorization", `Bearer ${orgToken}`);
+    assert.equal(otherOrgForbidden.status, 403);
   });
 });
