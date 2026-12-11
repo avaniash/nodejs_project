@@ -32,6 +32,7 @@ try {
   await runSqlFile(client, "001_schema.sql");
   await runSqlFile(client, "002_seed.sql");
   await runSqlFile(client, "003_indexes.sql");
+  await runSqlFile(client, "004_refresh_tokens.sql");
   console.log("Database setup complete.");
 } finally {
   await client.end();

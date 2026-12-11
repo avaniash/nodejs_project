@@ -3,7 +3,7 @@
 Production-ready REST API built step-by-step with **Node.js**, **Express 5**, and **PostgreSQL (Neon)**.
 
 ## Features
-- **Authentication & Authorization:** Salted password hashing (`bcryptjs`), JWT access tokens (`jsonwebtoken`), role-based access (`organizer` vs `attendee`), and event ownership checks.
+- **Authentication & Authorization:** Salted password hashing (`bcryptjs`), short-lived JWT access tokens (`15m`), PostgreSQL-backed refresh token rotation + reuse detection + logout revocation, role-based access (`organizer` vs `attendee`), and event ownership checks.
 - **Event Management:** Full `GET / POST / PUT / PATCH / DELETE` CRUD with filtering, search, pagination, PostgreSQL indexes, and organizer attendee list + CSV export.
 - **Safe Ticket Registrations:** Transactional RSVP booking (`BEGIN ... FOR UPDATE ... COMMIT`) guaranteeing events never overbook past `capacity`.
 - **Production Hardening & CI:** Zod request/env validation, Helmet security headers, configurable CORS, rate limiting (`express-rate-limit`), centralized error handling, graceful shutdown (`SIGINT`/`SIGTERM`), and GitHub Actions CI with PostgreSQL 16.
@@ -39,6 +39,7 @@ Production-ready REST API built step-by-step with **Node.js**, **Express 5**, an
    - `NODE_ENV=production`
    - `DATABASE_URL=<your Neon pooled connection string>`
    - `JWT_SECRET=<generate a long random secret, e.g. 64 hex chars>`
-   - `JWT_EXPIRES_IN=7d`
+   - `JWT_ACCESS_EXPIRES_IN=15m`
+   - `REFRESH_TOKEN_DAYS=7`
    - `CORS_ORIGIN=<your frontend URL, or * while testing>`
 4. Deploy and test `GET https://<your-app-url>/health` in Postman!

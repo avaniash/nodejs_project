@@ -30,7 +30,8 @@ jobs:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/eventease_test
       DATABASE_URL_UNPOOLED: postgresql://postgres:postgres@localhost:5432/eventease_test
       JWT_SECRET: ci-test-secret-minimum-16-characters
-      JWT_EXPIRES_IN: 1d
+      JWT_ACCESS_EXPIRES_IN: 15m
+      REFRESH_TOKEN_DAYS: 7
 
     steps:
       - name: Checkout repository

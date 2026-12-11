@@ -144,4 +144,54 @@ describe("EventEase API Integration Tests", () => {
       .set("Authorization", `Bearer ${orgToken}`);
     assert.equal(otherOrgForbidden.status, 403);
   });
+
+  it("rotates refresh tokens, blocks token reuse, and revokes on logout", async () => {
+    // 1. Login gives access token + refreshToken
+    const loginRes = await request(app).post("/api/v1/auth/login").send({
+      email: orgEmail,
+      password: "StrongPassword123!",
+    });
+    assert.equal(loginRes.status, 200);
+    const firstRefresh = loginRes.body.data.refreshToken;
+    assert.ok(firstRefresh);
+
+    // 2. Rotate refresh token -> returns new access + new refresh token
+    const refreshRes = await request(app).post("/api/v1/auth/refresh").send({
+      refreshToken: firstRefresh,
+    });
+    assert.equal(refreshRes.status, 200);
+    const secondRefresh = refreshRes.body.data.refreshToken;
+    assert.ok(secondRefresh);
+    assert.notEqual(secondRefresh, firstRefresh);
+
+    // 3. Replaying old refresh token triggers reuse detection (401)
+    const reuseRes = await request(app).post("/api/v1/auth/refresh").send({
+      refreshToken: firstRefresh,
+    });
+    assert.equal(reuseRes.status, 401);
+    assert.equal(reuseRes.body.error.code, "REFRESH_TOKEN_REUSED");
+
+    // 4. Reuse detection also invalidated the active rotated token
+    const invalidatedRes = await request(app).post("/api/v1/auth/refresh").send({
+      refreshToken: secondRefresh,
+    });
+    assert.equal(invalidatedRes.status, 401);
+
+    // 5. Fresh login + logout revokes the refresh token
+    const login2 = await request(app).post("/api/v1/auth/login").send({
+      email: orgEmail,
+      password: "StrongPassword123!",
+    });
+    const activeRefresh = login2.body.data.refreshToken;
+
+    const logoutRes = await request(app).post("/api/v1/auth/logout").send({
+      refreshToken: activeRefresh,
+    });
+    assert.equal(logoutRes.status, 200);
+
+    const afterLogoutRefresh = await request(app)
+      .post("/api/v1/auth/refresh")
+      .send({ refreshToken: activeRefresh });
+    assert.equal(afterLogoutRefresh.status, 401);
+  });
 });

@@ -12,6 +12,7 @@ import { parsePositiveIntId, assertEventOwner } from "./eventService.js";
 export async function registerForEvent({ userId, eventId }) {
   const cleanEventId = parsePositiveIntId(eventId, "Event ID");
   const cleanUserId = parsePositiveIntId(userId, "User ID");
+
   return createOrReactivateRegistration({
     userId: cleanUserId,
     eventId: cleanEventId,

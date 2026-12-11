@@ -1,16 +1,43 @@
 import bcrypt from "bcryptjs";
 import { AppError } from "../utils/AppError.js";
-import { signAccessToken } from "../utils/jwt.js";
+import {
+  signAccessToken,
+  generateRefreshToken,
+  hashToken,
+} from "../utils/jwt.js";
 import {
   findUserWithPasswordByEmail,
   findUserById,
   insertUser,
 } from "../repositories/userRepository.js";
+import {
+  insertRefreshToken,
+  rotateRefreshToken,
+  revokeRefreshToken,
+} from "../repositories/refreshTokenRepository.js";
 
 const SALT_ROUNDS = 10;
 
+function getRefreshExpiryDate() {
+  const days = Number(process.env.REFRESH_TOKEN_DAYS) || 7;
+  return new Date(Date.now() + days * 24 * 60 * 60 * 1000);
+}
+
+async function issueSessionForUser(user) {
+  const token = signAccessToken(user);
+  const refreshToken = generateRefreshToken();
+
+  await insertRefreshToken({
+    userId: user.id,
+    tokenHash: hashToken(refreshToken),
+    expiresAt: getRefreshExpiryDate(),
+  });
+
+  return { user, token, refreshToken };
+}
+
 /**
- * Register a new user with a salted bcrypt password hash and return user + JWT.
+ * Register a new user with a salted bcrypt password hash and return user + tokens.
  */
 export async function registerUser({ name, email, password, role = "attendee" }) {
   const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
@@ -21,12 +48,11 @@ export async function registerUser({ name, email, password, role = "attendee" })
     role,
   });
 
-  const token = signAccessToken(user);
-  return { user, token };
+  return issueSessionForUser(user);
 }
 
 /**
- * Verify email + password against stored bcrypt hash and return user + JWT.
+ * Verify email + password against stored bcrypt hash and return user + tokens.
  */
 export async function loginUser({ email, password }) {
   const record = await findUserWithPasswordByEmail(email);
@@ -47,8 +73,29 @@ export async function loginUser({ email, password }) {
     createdAt: record.created_at,
   };
 
+  return issueSessionForUser(user);
+}
+
+/**
+ * Rotate a refresh token and return a fresh access token + new refresh token.
+ */
+export async function refreshAuthSession(rawRefreshToken) {
+  const nextRefreshToken = generateRefreshToken();
+  const user = await rotateRefreshToken({
+    currentTokenHash: hashToken(rawRefreshToken),
+    newTokenHash: hashToken(nextRefreshToken),
+    newExpiresAt: getRefreshExpiryDate(),
+  });
+
   const token = signAccessToken(user);
-  return { user, token };
+  return { user, token, refreshToken: nextRefreshToken };
+}
+
+/**
+ * Revoke a refresh token when the user logs out.
+ */
+export async function logoutAuthSession(rawRefreshToken) {
+  await revokeRefreshToken(hashToken(rawRefreshToken));
 }
 
 /**

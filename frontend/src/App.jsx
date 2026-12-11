@@ -1,10 +1,14 @@
 import { useEffect, useState, useCallback } from "react";
 import {
   getStoredToken,
-  setStoredToken,
+  getStoredRefreshToken,
+  setStoredSession,
+  clearStoredSession,
+  onSessionChange,
   checkHealth,
   registerAccount,
   loginAccount,
+  logoutAccount,
   fetchCurrentUser,
   fetchEvents,
   createEvent,
@@ -61,6 +65,21 @@ export default function App() {
       .catch(() => setDbConnected(false));
   }, []);
 
+  // Sync React state if apiRequest silently refreshes tokens
+  useEffect(() => {
+    onSessionChange((next) => {
+      if (!next) {
+        setToken("");
+        setUser(null);
+        setRegistrations([]);
+        return;
+      }
+      setToken(next.token);
+      setUser(next.user);
+    });
+    return () => onSessionChange(null);
+  }, []);
+
   // Restore session from stored JWT
   useEffect(() => {
     if (!token) {
@@ -72,7 +91,7 @@ export default function App() {
     fetchCurrentUser(token)
       .then((res) => setUser(res.data))
       .catch(() => {
-        setStoredToken("");
+        clearStoredSession();
         setToken("");
         setUser(null);
       });
@@ -138,7 +157,10 @@ export default function App() {
           ? await registerAccount(payload)
           : await loginAccount(payload);
 
-      setStoredToken(res.data.token);
+      setStoredSession({
+        token: res.data.token,
+        refreshToken: res.data.refreshToken,
+      });
       setToken(res.data.token);
       setUser(res.data.user);
       setAuthModalMode(null);
@@ -152,8 +174,12 @@ export default function App() {
     }
   }
 
-  function handleLogout() {
-    setStoredToken("");
+  async function handleLogout() {
+    const refreshToken = getStoredRefreshToken();
+    if (refreshToken) {
+      await logoutAccount(refreshToken).catch(() => {});
+    }
+    clearStoredSession();
     setToken("");
     setUser(null);
     setRegistrations([]);

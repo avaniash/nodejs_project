@@ -6,7 +6,8 @@ const envSchema = z.object({
   APP_NAME: z.string().min(1).default("EventEase"),
   DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
   JWT_SECRET: z.string().min(16, "JWT_SECRET must be at least 16 characters"),
-  JWT_EXPIRES_IN: z.string().min(1).default("7d"),
+  JWT_ACCESS_EXPIRES_IN: z.string().min(1).default("15m"),
+  REFRESH_TOKEN_DAYS: z.coerce.number().int().positive().default(7),
   CORS_ORIGIN: z.string().default("*"),
 });
 

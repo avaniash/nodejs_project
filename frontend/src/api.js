@@ -1,18 +1,43 @@
 const TOKEN_KEY = "eventease_token";
+const REFRESH_TOKEN_KEY = "eventease_refresh_token";
+
+let refreshPromise = null;
+let sessionChangeListener = null;
+
+export function onSessionChange(listener) {
+  sessionChangeListener = listener;
+}
 
 export function getStoredToken() {
   return localStorage.getItem(TOKEN_KEY) || "";
 }
 
-export function setStoredToken(token) {
+export function getStoredRefreshToken() {
+  return localStorage.getItem(REFRESH_TOKEN_KEY) || "";
+}
+
+export function setStoredSession({ token, refreshToken }) {
   if (token) {
     localStorage.setItem(TOKEN_KEY, token);
   } else {
     localStorage.removeItem(TOKEN_KEY);
   }
+
+  if (refreshToken !== undefined) {
+    if (refreshToken) {
+      localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
+    } else {
+      localStorage.removeItem(REFRESH_TOKEN_KEY);
+    }
+  }
 }
 
-async function apiRequest(path, { method = "GET", body, token } = {}) {
+export function clearStoredSession() {
+  localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(REFRESH_TOKEN_KEY);
+}
+
+async function rawFetch(path, { method = "GET", body, token } = {}) {
   const headers = {};
   if (body !== undefined) {
     headers["Content-Type"] = "application/json";
@@ -28,6 +53,60 @@ async function apiRequest(path, { method = "GET", body, token } = {}) {
   });
 
   const payload = await res.json().catch(() => ({}));
+  return { res, payload };
+}
+
+async function tryRefreshTokens() {
+  const storedRefresh = getStoredRefreshToken();
+  if (!storedRefresh) return null;
+
+  if (!refreshPromise) {
+    refreshPromise = (async () => {
+      const { res, payload } = await rawFetch("/api/v1/auth/refresh", {
+        method: "POST",
+        body: { refreshToken: storedRefresh },
+      });
+
+      if (!res.ok) {
+        clearStoredSession();
+        if (sessionChangeListener) sessionChangeListener(null);
+        return null;
+      }
+
+      const nextSession = {
+        token: payload.data.token,
+        refreshToken: payload.data.refreshToken,
+        user: payload.data.user,
+      };
+      setStoredSession(nextSession);
+      if (sessionChangeListener) sessionChangeListener(nextSession);
+      return nextSession.token;
+    })().finally(() => {
+      refreshPromise = null;
+    });
+  }
+
+  return refreshPromise;
+}
+
+async function apiRequest(path, { method = "GET", body, token, retryOn401 = true } = {}) {
+  const activeToken = token ?? getStoredToken();
+  const { res, payload } = await rawFetch(path, { method, body, token: activeToken });
+
+  if (
+    res.status === 401 &&
+    retryOn401 &&
+    activeToken &&
+    !path.startsWith("/api/v1/auth/login") &&
+    !path.startsWith("/api/v1/auth/register") &&
+    !path.startsWith("/api/v1/auth/refresh")
+  ) {
+    const newToken = await tryRefreshTokens();
+    if (newToken) {
+      return apiRequest(path, { method, body, token: newToken, retryOn401: false });
+    }
+  }
+
   if (!res.ok) {
     const message =
       payload?.error?.message || payload?.message || `Request failed (${res.status})`;
@@ -40,7 +119,7 @@ async function apiRequest(path, { method = "GET", body, token } = {}) {
 }
 
 export function checkHealth() {
-  return apiRequest("/health");
+  return apiRequest("/health", { retryOn401: false });
 }
 
 export function registerAccount(data) {
@@ -49,6 +128,14 @@ export function registerAccount(data) {
 
 export function loginAccount(data) {
   return apiRequest("/api/v1/auth/login", { method: "POST", body: data });
+}
+
+export function logoutAccount(refreshToken) {
+  return apiRequest("/api/v1/auth/logout", {
+    method: "POST",
+    body: { refreshToken },
+    retryOn401: false,
+  });
 }
 
 export function fetchCurrentUser(token) {

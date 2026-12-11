@@ -15,6 +15,10 @@ export const loginSchema = z.object({
   password: z.string().min(1, "Password is required"),
 });
 
+export const refreshTokenSchema = z.object({
+  refreshToken: z.string().trim().min(10, "refreshToken is required"),
+});
+
 const baseEventFields = {
   title: z.string().trim().min(2, "title must be at least 2 characters").max(200),
   description: z.string().trim().max(2000).default(""),
